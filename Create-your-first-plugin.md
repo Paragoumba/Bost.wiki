@@ -1,7 +1,7 @@
 # Create your first plugin
 ## Setting up the project
 Start by creating a Maven project. Install the bot in the local repo by following [Compile the bot](#compile-the-bot) then add Bost as a
-dependency to your project. Here's an example of pom.xml:
+dependency to your project. In this post we will create a plugin named TestPlugin:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -12,8 +12,8 @@ dependency to your project. Here's an example of pom.xml:
     <version>1.0</version>
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>your.groupid</groupId>
-    <artifactId>yourArtifactId</artifactId>
+    <groupId>fr.paragoumba.testplugin</groupId>
+    <artifactId>TestPlugin</artifactId>
 
     <build>
         <plugins>
@@ -39,17 +39,17 @@ dependency to your project. Here's an example of pom.xml:
 ```
 Your main class must extend Plugin. The entrypoint of each plugin is onEnable. For your plugin to be valid, there must
 be a file named plugin.yml containing at least the name of your plugin and the name of the main class with its package.
-Here's an example of plugin.yml:
+Here's our plugin.yml:
 ```yaml
-name: YourPlugin
-main: your.package.MainClassOfYourPlugin
-version: "0.1"
+name: TestPlugin
+main: fr.paragoumba.testplugin.TestPlugin
+version: "1.0"
 author: Paragoumba
 ```
 You can validate your file plugin.yml with the JSON schema [bost-schema.json](bost-schema.json).
 
 ## Create a command
-To add commands to Bost, you need to register them.
+To add commands to Bost, you need to register them. Here we register the `test` command:
 ```java
 import fr.paragoumba.bost.api.Plugin;
 
@@ -65,14 +65,20 @@ class TestPlugin extends Plugin {
             @Override
             public boolean execute(String command, String[] args, Member sender, MessageChannel channel){
                 
-                return false;
+                channel.sendMessage("Test!").queue();
+
+                return true;
             
             }
         });
     }
 }
 ```
-This command will be executed when someone will send a message starting with `;test`. **Be careful**, `;` is the default prefix it can be anything else depending on the config.
+This command will be executed when someone sends a message starting with `;test`. **Be careful**, `;` is the default prefix it can be anything else depending on the config.
+
+Here the command just replies to the command `;test` by sending `Test!` in the same channel.
+
+The boolean return by `execute` is useful to let Bost know if the command executed successfully. If the returned value is false, Bost will send a usage in the channel.
 
 ### Command example
 If a user type the command `;test 1 2 3`, the values of the parameters will be as follow:
@@ -81,6 +87,34 @@ If a user type the command `;test 1 2 3`, the values of the parameters will be a
 - `args` contains the parameters following the command. Will contain the following array ["1", "2", "3"].
 - `sender` contains an instance of [Member][1] representing the user who sent the command.
 - `channel` contains an instance of [MessageChannel][2] in which the command has been sent. Useful for replying.
+
+## Add a usage to your command
+When registering your command, add a parameter to registerCommand:
+
+```java
+registerCommand("test", new Command(){
+            
+    @Override
+    public boolean execute(String command, String[] args, Member sender, MessageChannel channel){
+                
+        if (args.length < 1){
+
+            channel.sendMessage("Test!").queue();
+
+            return true;
+
+        } else {
+
+            return false;
+
+        } 
+    }
+}, "%p%c - This command prints test in the channel if no parameters are given!");
+```
+
+The following variables can be used:
+- `%p` will be replaced by the prefix used by the bot.
+- `%c` will be replaced by the string used to trigger your command **without** the prefix.
 
 [1]: https://ci.dv8tion.net/job/JDA/javadoc/net/dv8tion/jda/api/entities/Member.html
 [2]: https://ci.dv8tion.net/job/JDA/javadoc/net/dv8tion/jda/api/entities/MessageChannel.html
