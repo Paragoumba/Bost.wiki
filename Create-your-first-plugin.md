@@ -78,10 +78,10 @@ This command will be executed when someone sends a message starting with `;test`
 
 Here the command just replies to the command `;test` by sending `Test!` in the same channel.
 
-The boolean return by `execute` is useful to let Bost know if the command executed successfully. If the returned value is false, Bost will send a usage in the channel.
+The boolean you return in `execute` is useful to let Bost know if the command executed successfully. If you return false, Bost will send a usage in the channel.
 
 ### Command example
-If a user type the command `;test 1 2 3`, the values of the parameters will be as follow:
+If a user types the command `;test 1 2 3`, the values of the parameters will be as follows:
 
 - `command` contains the executed command. Will be equal to `test` in this example.
 - `args` contains the parameters following the command. Will contain the following array ["1", "2", "3"].
@@ -109,12 +109,43 @@ registerCommand("test", new Command(){
 
         } 
     }
-}, "%p%c - This command prints test in the channel if no parameters are given!");
+}, "%p%c - This command prints \"Test!\" in the channel if no parameters are given!");
 ```
 
 The following variables can be used:
 - `%p` will be replaced by the prefix used by the bot.
 - `%c` will be replaced by the string used to trigger your command **without** the prefix.
+
+You can supply as many usages as you want. For example, if our test command can be called with zero or one parameter:
+
+```java
+registerCommand("test", new Command(){
+            
+    @Override
+    public boolean execute(String command, String[] args, Member sender, MessageChannel channel){
+                
+        if (args.length < 1){
+
+            channel.sendMessage("Test!").queue();
+
+            return true;
+
+        } else if (args.length < 2){
+
+            channel.sendMessage("Parameter one: " + args[0]).queue();
+
+            return true;
+
+        } else {
+
+            return false;
+
+        }
+    }
+},
+"%p%c - This command prints \"Test!\" in the channel if no parameters are given!",
+"%p%c arg - This command prints \"Parameter one: arg\" in the channel.");
+```
 
 [1]: https://ci.dv8tion.net/job/JDA/javadoc/net/dv8tion/jda/api/entities/Member.html
 [2]: https://ci.dv8tion.net/job/JDA/javadoc/net/dv8tion/jda/api/entities/MessageChannel.html
