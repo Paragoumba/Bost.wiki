@@ -76,7 +76,7 @@ class TestPlugin extends Plugin {
 ```
 This command will be executed when someone sends a message starting with `;test`. **Be careful**, `;` is the default prefix it can be anything else depending on the config.
 
-Here the command just replies to the command `;test` by sending `Test!` in the same channel.
+Here the plugin just replies to the command `;test` by sending `Test!` in the same channel.
 
 The boolean you return in `execute` is useful to let Bost know if the command executed successfully. If you return false, Bost will send a usage in the channel.
 
