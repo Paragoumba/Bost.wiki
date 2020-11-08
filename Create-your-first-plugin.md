@@ -1,4 +1,8 @@
 # Create your first plugin
+## Disclaimer
+Bost's plugin API is free and open-source and anyone can use it to create a plugin for the Bost bots.
+Therefore, the Bost team is not responsible for the damages made on your machine by your plugin, or a plugin made by
+someone else.
 ## Setting up the project
 Start by creating a Maven project. Install the bot in the local repo by following [Compile the bot](#compile-the-bot) then add Bost as a
 dependency to your project. In this post we will create a plugin named TestPlugin:
